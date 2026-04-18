@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Dark Web | Kali Linux Hub</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{background:#000;color:#0f0;font-family:'Share Tech Mono',monospace;overflow-x:hidden;min-height:100vh}
+      .hidden{display:none!important}
+        
+        /* Matrix Canvas */
+        #matrixCanvas{
+            position:fixed;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            z-index:0;
+            opacity:0.25;
+        }
+        
+        /* Password Gate */
+        #passwordGate{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column}
+        #passwordGate h2{font-family:'Orbitron',sans-serif;color:#ff0000;text-shadow:0 0 10px #ff0000;margin-bottom:20px;font-size:1.8rem}
+        #passInput{background:#001100;border:1px solid #0f0;color:#0f0;padding:15px;font-family:'Share Tech Mono',monospace;font-size:1rem;text-align:center;width:280px;margin-bottom:15px;outline:none}
+        #passInput:focus{border-color:#ff0000;box-shadow:0 0 10px rgba(255,0,0,0.5)}
+        #passBtn{background:linear-gradient(90deg,#001100,#003300,#001100);border:1px solid #0f0;color:#0f0;padding:12px 30px;font-family:'Share Tech Mono',monospace;cursor:pointer;font-size:1rem}
+        #passBtn:hover{border-color:#ff0000;color:#fff}
+        #passError{color:#ff0000;margin-top:15px;height:20px;text-shadow:0 0 5px #ff0000}
+        
+      .glitch{animation:glitch 1s linear infinite}
+        @keyframes glitch{2%,64%{transform:translate(2px,0) skew(0deg)}4%,60%{transform:translate(-2px,0) skew(0deg)}62%{transform:translate(0,0) skew(5deg)}}
+      .container{max-width:700px;margin:0 auto;padding:20px;position:relative;z-index:2}
+      .scanline{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(to bottom,transparent 50%,rgba(0,255,0,0.03) 51%);background-size:100% 4px;pointer-events:none;z-index:1}
+        h1{font-family:'Orbitron',sans-serif;font-weight:900;font-size:2.5rem;text-align:center;margin:30px 0 10px 0;color:#ff0000;text-shadow:0 0 10px #ff0000,0 0 20px #ff0000,0 0 40px #ff0000;letter-spacing:3px}
+      .subtitle{text-align:center;font-size:1.1rem;margin-bottom:10px;color:#0f0;text-shadow:0 0 5px #0f0;min-height:60px}
+        #typed-text::after{content:'|';animation:cursor 1s infinite}
+        @keyframes cursor{0%,100%{opacity:1}50%{opacity:0}}
+      .dragon{font-size:1.5rem;filter:drop-shadow(0 0 5px #ff0000)}
+      .card{background:rgba(0,20,0,0.7);border:1px solid #0f0;border-radius:8px;padding:20px;margin:15px 0;box-shadow:0 0 15px rgba(0,255,0,0.2),inset 0 0 15px rgba(0,255,0,0.1);transition:all 0.3s ease;backdrop-filter:blur(2px)}
+      .card:hover{transform:translateY(-3px);box-shadow:0 0 25px rgba(0,255,0,0.4),inset 0 0 20px rgba(0,255,0,0.2);border-color:#ff0000}
+      .card h2{font-family:'Orbitron',sans-serif;color:#ff0000;font-size:1.2rem;margin-bottom:15px;text-shadow:0 0 8px #ff0000}
+      .btn{display:block;width:100%;padding:15px;margin:10px 0;background:linear-gradient(90deg,#001100,#003300,#001100);color:#0f0;text-decoration:none;text-align:center;border:1px solid #0f0;border-radius:5px;font-weight:600;font-size:1rem;transition:all 0.2s ease;text-shadow:0 0 5px #0f0;position:relative;overflow:hidden}
+      .btn:hover{background:linear-gradient(90deg,#002200,#005500,#002200);color:#fff;border-color:#ff0000;text-shadow:0 0 8px #fff;box-shadow:0 0 15px rgba(255,0,0,0.5)}
+      .btn::before{content:'>';position:absolute;left:15px;opacity:0;transition:0.2s}
+      .btn:hover::before{opacity:1;left:10px}
+      .cmd-table{width:100%;border-collapse:collapse;margin-top:10px}
+      .cmd-table td{padding:8px 5px;border-bottom:1px solid #030;font-size:0.9rem}
+      .cmd-table td:first-child{color:#ff0000;width:30%;text-shadow:0 0 5px #ff0000}
+      .contact{margin-top:40px;text-align:center}
+      .contact h2{font-family:'Orbitron',sans-serif;color:#ff0000;margin-bottom:20px;text-shadow:0 0 8px #ff0000}
+      .footer{text-align:center;margin-top:50px;font-size:0.8rem;color:#050}
+      .music-controls{position:fixed;bottom:20px;right:20px;z-index:10}
+      .music-btn{background:rgba(0,50,0,0.8);border:1px solid #0f0;color:#0f0;padding:10px 15px;border-radius:5px;cursor:pointer;font-family:'Share Tech Mono',monospace;text-shadow:0 0 5px #0f0}
+      .music-btn:hover{background:rgba(0,80,0,0.9);border-color:#ff0000;color:#fff}
+    </style>
+</head>
+<body>
+    <canvas id="matrixCanvas"></canvas>
+    
+    <div id="passwordGate">
+        <h2 class="glitch">[ ACCESS DENIED ]</h2>
+        <p style="margin-bottom:20px;color:#0f0;">Enter Activation Code</p>
+        <input type="password" id="passInput" placeholder="***********">
+        <button id="passBtn">DECRYPT</button>
+        <div id="passError"></div>
+    </div>
+
+    <div id="mainContent" class="hidden">
+        <div class="scanline"></div>
+        <audio id="bgMusic" loop>
+            <source src="tell_me_one_lie_goliath.mp3" type="audio/mpeg">
+        </audio>
+        <div class="music-controls">
+            <button class="music-btn">[ MUSIC: ON ]</button>
+        </div>
+        <div class="container">
+            <h1 class="glitch">THE DARK WEB</h1>
+            <div class="subtitle">
+                <span class="dragon">🐉🐉🐲🐲</span><br>
+                <span id="typed-text"></span>
+            </div>
+            <div class="card">
+                <h2>>> KALI LINUX BASIC COMMANDS</h2>
+                <table class="cmd-table">
+                    <tr><td>ls</td><td>List files/folders in current directory</td></tr>
+                    <tr><td>cd folder</td><td>Change directory. cd.. goes back</td></tr>
+                    <tr><td>pwd</td><td>Show current directory path</td></tr>
+                    <tr><td>mkdir name</td><td>Create new folder</td></tr>
+                    <tr><td>rm file</td><td>Delete file. rm -r folder for folders</td></tr>
+                    <tr><td>cp src dest</td><td>Copy file/folder</td></tr>
+                    <tr><td>mv src dest</td><td>Move or rename file/folder</td></tr>
+                    <tr><td>cat file</td><td>Display file contents</td></tr>
+                    <tr><td>nano file</td><td>Edit file in terminal editor</td></tr>
+                    <tr><td>sudo cmd</td><td>Run command as root/admin</td></tr>
+                    <tr><td>apt update</td><td>Update package list</td></tr>
+                    <tr><td>apt install pkg</td><td>Install package</td></tr>
+                    <tr><td>ifconfig</td><td>Show network interfaces + IP</td></tr>
+                    <tr><td>ping site.com</td><td>Test connection to host</td></tr>
+                    <tr><td>chmod +x file</td><td>Make file executable</td></tr>
+                    <tr><td>nmap ip</td><td>Scan ports on target IP - network mapper</td></tr>
+                    <tr><td>msfconsole</td><td>Launch Metasploit Framework</td></tr>
+                </table>
+            </div>
+            <div class="card">
+                <h2>>> TELEGRAM</h2>
+                <a href="https://t.me/sucrefernnadoX" class="btn" target="_blank">Kali Linux Channel</a>
+                <a href="https://t.me/+o2xCisBzLqE0MjQ0" class="btn" target="_blank">Kali Linux Group Chat</a>
+            </div>
+            <div class="card">
+                <h2>>> WHATSAPP</h2>
+                <a href="https://whatsapp.com/channel/0029VbC0zlOFSAszjkUPU10v" class="btn" target="_blank">Kali Linux Channel</a>
+                <a href="https://chat.whatsapp.com/Iq3jeOhA4UW3i6FLFYhvux?mode=gi_t" class="btn" target="_blank">Kali Linux Group</a>
+            </div>
+            <div class="card contact">
+                <h2>>> CONTACT ME</h2>
+                <a href="https://t.me/SucreFernnado" class="btn" target="_blank">Telegram: @SucreFernnado</a>
+                <a href="mailto:annoyingphantom26@gmail.com" class="btn">Email: annoyingphantom26@gmail.com</a>
+            </div>
+            <div class="footer">
+                <p>Educational purposes only. Hack ethically.</p>
+                <p>Compiled by CyberPhantomRX</p>
+                <p>Kali Predictor v1.0 by CyberPhantomRx</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Matrix Effect
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const letters = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+        
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0f0';
+            ctx.font = fontSize + 'px Share Tech Mono';
+            for(let i = 0; i < drops.length; i++) {
+                const text = letters[Math.floor(Math.random() * letters.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 35);
+        
+        window.onresize = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        };
+        
+        // Password System
+        document.getElementById('passBtn').onclick = function() {
+            var pass = document.getElementById('passInput').value;
+            if (pass === "kali@2026") {
+                document.getElementById('passwordGate').className = 'hidden';
+                document.getElementById('mainContent').className = '';
+                var music = document.getElementById('bgMusic');
+                music.play().then(() => {
+                    document.querySelector('.music-btn').textContent = '[ MUSIC: TELL ME ONE LIE ]';
+                }).catch(() => {
+                    document.querySelector('.music-btn').textContent = '[ MUSIC: OFF ]';
+                });
+                typeWriter();
+            } else {
+                document.getElementById('passError').textContent = 'ACCESS DENIED - INVALID CODE';
+                document.getElementById('passInput').value = '';
+                setTimeout(() => { document.getElementById('passError').textContent = ''; }, 2000);
+            }
+        };
+        
+        document.getElementById('passInput').onkeypress = function(e) {
+            if (e.key === 'Enter') document.getElementById('passBtn').click();
+        };
+        
+        // Typing Effect
+        var textArray = ["Those interested with hacking this is the chance...","Kali Linux Hub by CyberPhantomRx","Access granted. Welcome to the grid.","Initiating secure channels..."];
+        var textIndex = 0, charIndex = 0, isDeleting = false;
+        
+        function typeWriter() {
+            var currentText = textArray[textIndex];
+            var typedTextElement = document.getElementById('typed-text');
+            if (isDeleting) {
+                typedTextElement.textContent = currentText.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typedTextElement.textContent = currentText.substring(0, charIndex + 1);
+                charIndex++;
+            }
+            var typeSpeed = isDeleting? 30 : 80;
+            if (!isDeleting && charIndex === currentText.length) {
+                typeSpeed = 2000;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                textIndex = (textIndex + 1) % textArray.length;
+                typeSpeed = 500;
+            }
+            setTimeout(typeWriter, typeSpeed);
+        }
+        
+        // Music controls
+        document.querySelector('.music-btn').onclick = function() {
+            var music = document.getElementById('bgMusic');
+            if (music.paused) {
+                music.play();
+                this.textContent = '[ MUSIC: TELL ME ONE LIE ]';
+            } else {
+                music.pause();
+                this.textContent = '[ MUSIC: OFF ]';
+            }
+        };
+    </script>
+</body>
+</html>
